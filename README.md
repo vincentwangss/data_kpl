@@ -39,9 +39,9 @@ python -c "import tushare as ts; ts.set_token('<你的token>')"   # 持久化保
 | `data/concepts.csv` | 全部题材列表(合并去重, ~350 个) |
 | `data/daily/concepts_YYYYMMDD.csv` | 每个交易日的题材列表(用 `kpl_concept(trade_date=)` 获取) |
 | `data/daily/concept_cons_YYYYMMDD.csv` | 每个交易日的完整成分快照 |
-| `data/concept_cons_YYYYQn.csv` | 按季度合并的完整成分表(如 `concept_cons_2025Q2.csv`)。按季度拆分是因为 GitHub 单文件上限 100MB, 全量合并表会超限 |
+| `data/concept_cons_YYYYMM.csv` | 按月合并的完整成分表(如 `concept_cons_202507.csv`)。按月拆分是因为 GitHub 单文件上限 100MB, 全量合并表(4.2M行)会超限 |
 
-季度合并表字段:
+月度合并表字段:
 `ts_code`(题材代码)、`name`(题材名)、`con_code`(股票代码)、`con_name`(股票名)、
 `trade_date`(交易日期)、`hot_num`(人气值)、`desc`(描述)。
 

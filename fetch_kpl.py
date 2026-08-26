@@ -235,12 +235,12 @@ def merge_all():
     full["trade_date"] = full["trade_date"].astype(str).str.zfill(8)
     full = full.sort_values(["trade_date", "ts_code", "con_code"]).reset_index(drop=True)
 
-    # 按季度拆分, 避免单文件 >100MB (GitHub 单文件上限)
-    full["_qk"] = full["trade_date"].str[:4] + "Q" + ((full["trade_date"].str[4:6].astype(int) - 1) // 3 + 1).astype(str)
-    keys = sorted(full["_qk"].unique())
+    # 按月拆分, 避免单文件 >100MB (GitHub 单文件上限)
+    full["_mk"] = full["trade_date"].str[:6]
+    keys = sorted(full["_mk"].unique())
     outs = []
     for k in keys:
-        part = full[full["_qk"] == k].drop(columns="_qk").reset_index(drop=True)
+        part = full[full["_mk"] == k].drop(columns="_mk").reset_index(drop=True)
         out = os.path.join(DATA_DIR, f"concept_cons_{k}.csv")
         save_csv(out, part)
         outs.append(out)
