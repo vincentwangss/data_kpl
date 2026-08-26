@@ -217,7 +217,7 @@ def scan_all_concepts(pro, limiter, days):
 
 
 def merge_all():
-    """合并 data/daily/ 下所有单日文件。"""
+    """合并 data/daily/ 下所有单日文件。按年份拆分输出(单文件超 100MB 会被 GitHub 拒收)。"""
     files = sorted(f for f in os.listdir(DAILY_DIR) if f.startswith("concept_cons_") and f.endswith(".csv"))
     if not files:
         return None
@@ -234,9 +234,17 @@ def merge_all():
     full = full.drop_duplicates(subset=["ts_code", "con_code", "trade_date"])
     full["trade_date"] = full["trade_date"].astype(str).str.zfill(8)
     full = full.sort_values(["trade_date", "ts_code", "con_code"]).reset_index(drop=True)
-    out = os.path.join(DATA_DIR, "concept_cons_full.csv")
-    save_csv(out, full)
-    return out, full
+
+    # 按季度拆分, 避免单文件 >100MB (GitHub 单文件上限)
+    full["_qk"] = full["trade_date"].str[:4] + "Q" + ((full["trade_date"].str[4:6].astype(int) - 1) // 3 + 1).astype(str)
+    keys = sorted(full["_qk"].unique())
+    outs = []
+    for k in keys:
+        part = full[full["_qk"] == k].drop(columns="_qk").reset_index(drop=True)
+        out = os.path.join(DATA_DIR, f"concept_cons_{k}.csv")
+        save_csv(out, part)
+        outs.append(out)
+    return outs, full
 
 
 def parse_dates(args):
